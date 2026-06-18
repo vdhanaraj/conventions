@@ -1,0 +1,22 @@
+# House Lefthook base. SYNCED from the conventions standard by conventions:sync.
+# Put project overrides in the root lefthook.yml, which `extends` this file.
+#
+# Per CONVENTIONS.md §Tooling: pre-commit runs Biome (autofix + re-stage) then typecheck;
+# pre-push runs the affected unit suites. Fail closed, fail fast.
+
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: "*.{js,jsx,ts,tsx,json,jsonc,css}"
+      run: npx --no-install @biomejs/biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+    typecheck:
+      glob: "*.{ts,tsx}"
+      run: npx --no-install tsc --noEmit
+
+pre-push:
+  commands:
+    unit:
+      # Project fills this in with its native runner over the affected unit suites.
+      run: 'echo "TODO: wire up affected unit suites (see CONVENTIONS.md §Testing)"'

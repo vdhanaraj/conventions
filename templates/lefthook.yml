@@ -1,0 +1,3 @@
+# Project-owned. Extends the synced house base; add THIS project's hooks/overrides below.
+extends:
+  - .conventions/lefthook.base.yml

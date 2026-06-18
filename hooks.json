@@ -1,0 +1,15 @@
+{
+  "//": "Codex plugin hook registration (referenced by .codex-plugin/plugin.json). Points the session-start event at the same dependency-free script Claude uses. Verify the SessionStart event key against Codex's current hook spec before relying on it.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CODEX_PLUGIN_ROOT}/hooks/session-start.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
