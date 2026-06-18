@@ -1,0 +1,5 @@
+{
+  "//": "Project-owned. Extends the synced house base; add THIS project's options/paths below.",
+  "extends": "./.conventions/tsconfig.base.json",
+  "include": ["src"]
+}

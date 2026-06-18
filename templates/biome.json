@@ -1,0 +1,5 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.1.2/schema.json",
+  "//": "Project-owned. Extends the synced house base; add THIS project's overrides below.",
+  "extends": ["./.conventions/biome.base.json"]
+}
