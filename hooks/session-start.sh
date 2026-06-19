@@ -6,7 +6,7 @@
 # crucially — MAINTAINS a durable marker, .conventions/UPGRADE.md:
 #   - behind  -> writes UPGRADE.md (version delta + the CHANGELOG slice = the "why")
 #   - in sync -> removes UPGRADE.md
-# AGENTS.md tells the agent: if .conventions/UPGRADE.md exists, read it and offer conventions:sync.
+# AGENTS.md tells the agent: if .conventions/UPGRADE.md exists, read it and offer conventions:apply.
 # The marker (a file) is the reliable handoff, not passive stdout. Also detects content drift
 # (same version, edited body).
 #
@@ -33,7 +33,7 @@ local_ver=$(read_version "$project_conv")
 canon_ver=$(read_version "$canon_conv")
 
 if [ -z "$local_ver" ]; then
-  echo "conventions: this repo's .conventions/CONVENTIONS.md has no version pin — run conventions:sync to set one."
+  echo "conventions: this repo's .conventions/CONVENTIONS.md has no version pin — run conventions:apply to set one."
   exit 0
 fi
 if [ -z "$canon_ver" ]; then
@@ -45,7 +45,7 @@ fi
 if [ "$canon_ver" -le "$local_ver" ]; then
   clear_marker
   if [ "$canon_ver" -eq "$local_ver" ] && [ "$(body_hash "$project_conv")" != "$(body_hash "$canon_conv")" ]; then
-    echo "conventions: at v$local_ver but the vendored copy differs from the standard (content drift). Reconcile with conventions:sync (use 'conventions:sync --check' to inspect)."
+    echo "conventions: at v$local_ver but the vendored copy differs from the standard (content drift). Reconcile with conventions:apply (use 'conventions:apply --check' to inspect)."
     exit 0
   fi
   echo "conventions: in sync (v$local_ver)."
@@ -63,10 +63,10 @@ if [ -w "$conv_dir" ]; then
   {
     echo "# Conventions upgrade available: v$local_ver -> v$canon_ver"
     echo
-    echo "Run \`conventions:sync\` to review and upgrade. What changed since v$local_ver:"
+    echo "Run \`conventions:apply\` to review and upgrade. What changed since v$local_ver:"
     echo
     if [ -n "$changelog_slice" ]; then printf '%s\n' "$changelog_slice"; else echo "(see the standard's CHANGELOG.md)"; fi
   } > "$marker" 2>/dev/null
 fi
 
-echo "conventions: v$local_ver -> v$canon_ver available — details in .conventions/UPGRADE.md; run conventions:sync to upgrade."
+echo "conventions: v$local_ver -> v$canon_ver available — details in .conventions/UPGRADE.md; run conventions:apply to upgrade."

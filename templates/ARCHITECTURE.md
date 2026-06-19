@@ -31,7 +31,7 @@ Per [CONVENTIONS.md](.conventions/CONVENTIONS.md) (language-first roots):
 ## Divergences from CONVENTIONS
 
 <!-- Anywhere this project deliberately departs from the house standard, and why. Divergences live HERE,
-     never in CONVENTIONS.md. If there are none, say so. This is also where `conventions:sync` looks
+     never in CONVENTIONS.md. If there are none, say so. This is also where `conventions:apply` looks
      before flagging drift — a recorded divergence is not drift. -->
 
 ## Data model

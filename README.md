@@ -17,12 +17,12 @@ One skill, one trigger:
 
 | Component | What it does |
 |-----------|--------------|
-| `conventions:sync` (skill) | The single entry point. Assesses where the repo stands (not adopted / in sync / behind / drifted / ahead), then **proposes and, on consent, acts** — onboard a new or existing repo, upgrade, reconcile drift in either direction, or just report. **Read-only by default** (`--check` forces pure read-only); never writes without surfacing the diff. No full-codebase scan. |
-| `hooks/session-start.sh` (trigger) | Cheap, offline, deterministic. On repo open it compares the project's pinned `conventions-version` against the installed standard and **maintains `.conventions/UPGRADE.md`** — writing it (version delta + the CHANGELOG "why") when behind, removing it when in sync. `AGENTS.md` tells the agent to read that marker and offer `conventions:sync`. The marker is a durable file handoff; the hook never relies on the model acting on passive stdout. |
+| `conventions:apply` (skill) | The single entry point. Assesses where the repo stands (not adopted / in sync / behind / drifted / ahead), then **proposes and, on consent, acts** — onboard a new or existing repo, upgrade, reconcile drift in either direction, or just report. **Read-only by default** (`--check` forces pure read-only); never writes without surfacing the diff. No full-codebase scan. |
+| `hooks/session-start.sh` (trigger) | Cheap, offline, deterministic. On repo open it compares the project's pinned `conventions-version` against the installed standard and **maintains `.conventions/UPGRADE.md`** — writing it (version delta + the CHANGELOG "why") when behind, removing it when in sync. `AGENTS.md` tells the agent to read that marker and offer `conventions:apply`. The marker is a durable file handoff; the hook never relies on the model acting on passive stdout. |
 
 ## How a project tracks the standard
 
-`conventions:sync` vendors the standard into the project's **managed zone**, `.conventions/`, and pins it
+`conventions:apply` vendors the standard into the project's **managed zone**, `.conventions/`, and pins it
 in `.conventions/CONVENTIONS.md` frontmatter:
 
 ```yaml

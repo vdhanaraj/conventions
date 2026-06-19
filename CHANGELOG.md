@@ -1,7 +1,7 @@
 # Changelog — house conventions
 
 Versions track the `conventions-version` stamp in `CONVENTIONS.md`. The repo is tagged `vN`
-to match. `conventions:sync` shows the entries between a project's pinned version and the
+to match. `conventions:apply` shows the entries between a project's pinned version and the
 current one when offering an upgrade.
 
 ## v3
@@ -15,12 +15,12 @@ yet — re-onboard the project (or move the file by hand) to land on v3.
   it's a managed dependency there, not the project's soul. The root keeps the project's own
   `ARCHITECTURE.md`. (This home repo keeps `CONVENTIONS.md` at root — there it *is* the soul.)
 - **One skill replaces three.** `conventions:bootstrap`/`sync`/`orient` collapse into a single
-  **`conventions:sync`** — assess → propose → act-on-consent (onboard / upgrade / reconcile / report).
+  **`conventions:apply`** — assess → propose → act-on-consent (onboard / upgrade / reconcile / report).
   Read-only by default; `--check` forces pure read-only. Includes brownfield onboarding (reconcile an
   existing `AGENTS.md`/`CLAUDE.md`, never skip).
 - **Upgrade-by-marker.** The session-start hook now **maintains `.conventions/UPGRADE.md`** (the version
   delta + the CHANGELOG "why"), writing it when behind and removing it when in sync. `AGENTS.md` reads
-  the marker and offers `conventions:sync`. A durable file is the reliable handoff — the hook stops
+  the marker and offers `conventions:apply`. A durable file is the reliable handoff — the hook stops
   flooding the whole doc into context and stops relying on the model acting on passive stdout.
 
 ## v2

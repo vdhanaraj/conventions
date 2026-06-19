@@ -1,5 +1,5 @@
 ---
-name: sync
+name: apply
 description: Bring the current repo into line with the house conventions standard — the single entry point. Assesses where the repo stands (not adopted / in sync / behind / drifted / ahead), then proposes and, on your consent, performs the right action — onboard a new or existing repo, upgrade to a newer version, reconcile drift in either direction, or just report standing. Read-only by default; never writes without surfacing the change and getting a yes. Use when starting work in a repo, after a session-start upgrade notice, to adopt the standard, or to upgrade/reconcile. The session-start hook detects and leaves an `.conventions/UPGRADE.md` marker; this skill is what acts on it.
 ---
 
@@ -55,7 +55,7 @@ nothing. (For CI / scripting / a pure read-only look.)
     it. Block to ensure is present:
     > Follow `.conventions/CONVENTIONS.md` for house style, `ARCHITECTURE.md` for what/why. At session
     > start, if `.conventions/UPGRADE.md` exists, read it and tell the user what changed and offer to
-    > run `conventions:sync`.
+    > run `conventions:apply`.
   - `CLAUDE.md`: symlink to `AGENTS.md` if absent; if a real `CLAUDE.md` exists, surface it and
     reconcile (don't blind-symlink, don't clobber).
   - `_local/.gitignore` (`*` then `!.gitignore`); a root `.gitignore` if absent; `git init -b main`
