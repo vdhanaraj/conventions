@@ -53,9 +53,9 @@ nothing. (For CI / scripting / a pure read-only look.)
   - **Agent instructions — reconcile, do not skip.** If `AGENTS.md` exists (brownfield), **merge in**
     the house pointers + the upgrade directive, preserving the project's content; if absent, scaffold
     it. Block to ensure is present:
-    > Follow `.conventions/CONVENTIONS.md` for house style, `ARCHITECTURE.md` for what/why. At session
-    > start, if `.conventions/UPGRADE.md` exists, read it and tell the user what changed and offer to
-    > run `conventions:apply`.
+    > Follow `.conventions/CONVENTIONS.md` for house style, `ARCHITECTURE.md` for what/why. **Once**, at
+    > the start of the session, if `.conventions/UPGRADE.md` exists, read it and tell the user what
+    > changed and offer to run `conventions:apply`. Do not raise it again unless the user asks.
   - `CLAUDE.md`: symlink to `AGENTS.md` if absent; if a real `CLAUDE.md` exists, surface it and
     reconcile (don't blind-symlink, don't clobber).
   - `_local/.gitignore` (`*` then `!.gitignore`); a root `.gitignore` if absent; `git init -b main`
