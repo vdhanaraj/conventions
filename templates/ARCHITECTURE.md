@@ -1,7 +1,7 @@
 # Architecture
 
 The durable truth of **{{PROJECT}}**: what it is, and why it is shaped this way. House style (layout,
-ports, wiring, tooling) lives in [CONVENTIONS.md](CONVENTIONS.md); this file is what is specific and
+ports, wiring, tooling) lives in [CONVENTIONS.md](.conventions/CONVENTIONS.md); this file is what is specific and
 durable to *this* system. Transient plans/proposals live in `_local/` and are **not** the source of truth
 — this file is. Sections marked *(to design)* describe intent, not settled detail.
 
@@ -20,7 +20,7 @@ durable to *this* system. Transient plans/proposals live in `_local/` and are **
 
 ## System shape
 
-Per [CONVENTIONS.md](CONVENTIONS.md) (language-first roots):
+Per [CONVENTIONS.md](.conventions/CONVENTIONS.md) (language-first roots):
 
 - **`ts/app`** — <user-facing surface>
 - **`ts/api`** — <backend / domain logic>
@@ -31,7 +31,7 @@ Per [CONVENTIONS.md](CONVENTIONS.md) (language-first roots):
 ## Divergences from CONVENTIONS
 
 <!-- Anywhere this project deliberately departs from the house standard, and why. Divergences live HERE,
-     never in CONVENTIONS.md. If there are none, say so. This is also where `conventions:sync` looks
+     never in CONVENTIONS.md. If there are none, say so. This is also where `conventions:apply` looks
      before flagging drift — a recorded divergence is not drift. -->
 
 ## Data model

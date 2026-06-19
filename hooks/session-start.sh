@@ -1,73 +1,72 @@
 #!/bin/sh
-# conventions — session-start hook
+# conventions — session-start hook (v3)
 #
-# Deterministic, dependency-free (POSIX sh). Runs when a repo is opened. Compares the project's
-# vendored conventions against the installed standard's, and:
-#   - always prints a one-line status,
-#   - detects CONTENT DRIFT cheaply: at the same version, a content-hash mismatch of the vendored
-#     CONVENTIONS.md (body only) means it was edited without a version bump,
-#   - when the project is behind, injects ARCHITECTURE.md + CONVENTIONS.md so the session starts
-#     grounded (the "adaptive" payload), and points at the sync skill.
-# stdout is added to the agent's session context. Judgment-level drift (documented vs. undocumented
-# divergence) is the orient skill's job; the hook only does the cheap deterministic checks.
+# Deterministic, dependency-free (POSIX sh). On repo open it compares the project's vendored copy
+# (.conventions/CONVENTIONS.md) against the installed standard, prints a one-line status, and —
+# crucially — MAINTAINS a durable marker, .conventions/UPGRADE.md:
+#   - behind  -> writes UPGRADE.md (version delta + the CHANGELOG slice = the "why")
+#   - in sync -> removes UPGRADE.md
+# AGENTS.md tells the agent: if .conventions/UPGRADE.md exists, read it and offer conventions:apply.
+# The marker (a file) is the reliable handoff, not passive stdout. Also detects content drift
+# (same version, edited body).
 #
-# No network: the check is a local integer compare against the bundled standard, so it is fast
-# and offline. Remote-source upgrades are the sync skill's job.
+# Offline: a local integer compare against the bundled standard. The hook writes ONLY inside
+# .conventions/ (the tooling's owned zone) and degrades gracefully if it can't write.
 
 set -u
 
-# --- locate the project (cwd) and the installed standard (this plugin) -------------------------
-project_conv="./CONVENTIONS.md"
+conv_dir="./.conventions"
+project_conv="$conv_dir/CONVENTIONS.md"
+marker="$conv_dir/UPGRADE.md"
 [ -f "$project_conv" ] || exit 0   # not a conventions project — stay silent
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 plugin_root=$(dirname "$script_dir")
 canon_conv="$plugin_root/CONVENTIONS.md"
+canon_changelog="$plugin_root/CHANGELOG.md"
 
-# --- read the integer version stamps ----------------------------------------------------------
-read_version() {
-  # first `conventions-version: N` line, digits only
-  grep -m1 '^conventions-version:' "$1" 2>/dev/null | sed 's/[^0-9]//g'
-}
-
-body_hash() {
-  # checksum of the doc BODY — strips the leading frontmatter block so the project's pin
-  # (conventions-source etc.) doesn't count as a difference. cksum is POSIX, always present.
-  awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {fm=0; next} !fm' "$1" 2>/dev/null | cksum
-}
+read_version() { grep -m1 '^conventions-version:' "$1" 2>/dev/null | sed 's/[^0-9]//g'; }
+body_hash() { awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {fm=0; next} !fm' "$1" 2>/dev/null | cksum; }
+clear_marker() { [ -f "$marker" ] && rm -f "$marker" 2>/dev/null; return 0; }
 
 local_ver=$(read_version "$project_conv")
 canon_ver=$(read_version "$canon_conv")
 
-# project copy isn't stamped (or unreadable) — nudge gently, don't fail
 if [ -z "$local_ver" ]; then
-  echo "conventions: this repo's CONVENTIONS.md has no version pin — run conventions:sync to set one."
+  echo "conventions: this repo's .conventions/CONVENTIONS.md has no version pin — run conventions:apply to set one."
   exit 0
 fi
-
-# can't read the installed standard — report sync status only
 if [ -z "$canon_ver" ]; then
   echo "conventions: in this project at v$local_ver (installed standard not readable; skipped upstream check)."
   exit 0
 fi
 
-# --- compare ----------------------------------------------------------------------------------
+# --- same or ahead version: clear any stale marker ---
 if [ "$canon_ver" -le "$local_ver" ]; then
-  # same (or ahead) version — check for content drift: vendored copy edited without a version bump
+  clear_marker
   if [ "$canon_ver" -eq "$local_ver" ] && [ "$(body_hash "$project_conv")" != "$(body_hash "$canon_conv")" ]; then
-    echo "conventions: at v$local_ver but the vendored CONVENTIONS.md differs from the standard (content drift). Reconcile with conventions:sync, or 'conventions:orient --deep' to see the diff."
+    echo "conventions: at v$local_ver but the vendored copy differs from the standard (content drift). Reconcile with conventions:apply (use 'conventions:apply --check' to inspect)."
     exit 0
   fi
   echo "conventions: in sync (v$local_ver)."
   exit 0
 fi
 
-# behind: adaptive payload
-echo "conventions: v$local_ver -> v$canon_ver available. Review with conventions:orient, upgrade with conventions:sync."
-echo
+# --- behind: maintain the marker (the durable handoff), print a lean status ---
+# CHANGELOG slice = entries newer than the pin (everything above the pinned version's header).
+changelog_slice=""
+if [ -f "$canon_changelog" ]; then
+  changelog_slice=$(awk -v pat="^## v${local_ver}([^0-9]|\$)" '$0 ~ pat {exit} {print}' "$canon_changelog")
+fi
 
-echo "----- ARCHITECTURE.md (this project) -----"
-if [ -f "./ARCHITECTURE.md" ]; then cat "./ARCHITECTURE.md"; else echo "(none)"; fi
-echo
-echo "----- CONVENTIONS.md (this project, v$local_ver) -----"
-cat "$project_conv"
+if [ -w "$conv_dir" ]; then
+  {
+    echo "# Conventions upgrade available: v$local_ver -> v$canon_ver"
+    echo
+    echo "Run \`conventions:apply\` to review and upgrade. What changed since v$local_ver:"
+    echo
+    if [ -n "$changelog_slice" ]; then printf '%s\n' "$changelog_slice"; else echo "(see the standard's CHANGELOG.md)"; fi
+  } > "$marker" 2>/dev/null
+fi
+
+echo "conventions: v$local_ver -> v$canon_ver available — details in .conventions/UPGRADE.md; run conventions:apply to upgrade."

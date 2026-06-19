@@ -5,7 +5,7 @@
     {
       "name": "conventions",
       "source": "./",
-      "description": "House conventions standard + bootstrap/sync/orient skills + session-start drift check."
+      "description": "House conventions standard + the conventions:apply skill + session-start drift hook."
     }
   ]
 }

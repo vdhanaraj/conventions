@@ -1,5 +1,5 @@
 ---
-conventions-version: 2
+conventions-version: 3
 ---
 
 # Conventions
@@ -155,11 +155,12 @@ runner:
 - **Fail closed, fail fast.** A hook failure blocks the commit/push; `--no-verify` only in a genuine
   emergency, and say so. Hooks are a cheap *local* gate, not a substitute for CI.
 - **CI runs the same checks** per root — the full suite, of which the pre-commit hook is the cheap subset.
-- **Shared config ships as vendored base files**, not packages. `.conventions/` holds the house defaults
-  (`biome.base.json`, `tsconfig.base.json`, `lefthook.base.yml`, `tailwind.base.css` for the UI token
-  scale), kept current with the standard; each root config **`extends`**/imports its local base by relative
-  path and carries only this project's overrides. Copied in like everything else — a project can override,
-  and records why in `ARCHITECTURE.md`. No config dependency, no network.
+- **Shared config ships as vendored base files**, not packages. `.conventions/` is the managed zone — it
+  holds the vendored `CONVENTIONS.md`, the house config defaults (`biome.base.json`, `tsconfig.base.json`,
+  `lefthook.base.yml`, `tailwind.base.css` for the UI token scale), and the hook-maintained `UPGRADE.md`
+  marker (gitignored). Each root config **`extends`**/imports its local base by relative path and carries
+  only this project's overrides. Copied in like everything else — a project can override, and records why
+  in `ARCHITECTURE.md`. No config dependency, no network.
 - **JSON config carries no comments.** Never add `"//"` keys — strict parsers and tools like Biome reject
   unknown keys (and it fails the scaffold's own gate). Rationale lives in prose, or a real comment only
   where the format is JSONC and the parser allows it.
@@ -247,7 +248,14 @@ decisions worth keeping migrate into `ARCHITECTURE.md`.
 
 The agent-instructions file is **`AGENTS.md`** — the vendor-neutral standard, so any agent tool can read
 it. `CLAUDE.md` is a **symlink to `AGENTS.md`** for native Claude Code pickup. Keep it a **thin pointer**:
-follow `CONVENTIONS.md` for *how we structure*, and `ARCHITECTURE.md` for *what this system is and why*.
+follow `.conventions/CONVENTIONS.md` for *how we structure*, and `ARCHITECTURE.md` for *what this system
+is and why*.
+
+**Where the vendored standard lives.** A consuming project carries its copy of this file at
+**`.conventions/CONVENTIONS.md`** — the managed zone (alongside the `*.base.*` configs and the
+hook-maintained `.conventions/UPGRADE.md` marker), *not* the project root. The root holds the project's
+own soul (`ARCHITECTURE.md`). (This standard's own home repo keeps `CONVENTIONS.md` at root — there it
+*is* the soul; a consuming project vendors it as a managed dependency.)
 
 ## Extension mechanism
 
