@@ -7,42 +7,39 @@ This repo is three things at once:
 
 - **The source of truth** — [`CONVENTIONS.md`](CONVENTIONS.md), version-stamped, the single
   canonical copy. Everything else references it; nothing duplicates it.
-- **The `conventions` plugin** — three skills + a session-start hook (below).
+- **The `conventions` plugin** — one skill + a session-start hook (below).
 - **The repeatable upstream** — projects pin this repo as their `conventions-source` and check
   it for newer versions.
 
-## The three skills
+## The skill + the trigger
 
-| Skill | When | What it does |
-|-------|------|--------------|
-| `conventions:bootstrap` | new repo | Scaffold the doc skeleton + a verbatim `CONVENTIONS.md` + `templates/` stubs + vendored config defaults + `_local/` + `AGENTS.md`/`CLAUDE.md`. One-time. |
-| `conventions:sync` | existing repo | Reconcile drift and pull upstream upgrades for the tracked artifacts (`CONVENTIONS.md` + `.conventions/*.base.*`). Bidirectional, never silently overwrites. |
-| `conventions:orient` | every session | Read-only: read `ARCHITECTURE.md` → `CONVENTIONS.md`, run the cheap version check, surface anything stale. Never touches files. |
+One skill, one trigger:
 
-## Session-start hook
-
-`hooks/session-start.sh` runs when you open a repo. It does a cheap, offline, deterministic
-version compare (project's vendored `conventions-version` vs the installed standard) and:
-
-- always emits a one-line status, and
-- when the project is behind, injects `ARCHITECTURE.md` + `CONVENTIONS.md` so the session
-  starts grounded, and points you at `conventions:sync`.
+| Component | What it does |
+|-----------|--------------|
+| `conventions:sync` (skill) | The single entry point. Assesses where the repo stands (not adopted / in sync / behind / drifted / ahead), then **proposes and, on consent, acts** — onboard a new or existing repo, upgrade, reconcile drift in either direction, or just report. **Read-only by default** (`--check` forces pure read-only); never writes without surfacing the diff. No full-codebase scan. |
+| `hooks/session-start.sh` (trigger) | Cheap, offline, deterministic. On repo open it compares the project's pinned `conventions-version` against the installed standard and **maintains `.conventions/UPGRADE.md`** — writing it (version delta + the CHANGELOG "why") when behind, removing it when in sync. `AGENTS.md` tells the agent to read that marker and offer `conventions:sync`. The marker is a durable file handoff; the hook never relies on the model acting on passive stdout. |
 
 ## How a project tracks the standard
 
-`bootstrap` writes a pin into the project's own `CONVENTIONS.md` frontmatter:
+`conventions:sync` vendors the standard into the project's **managed zone**, `.conventions/`, and pins it
+in `.conventions/CONVENTIONS.md` frontmatter:
 
 ```yaml
 ---
-conventions-version: 2                                          # the version this copy is
+conventions-version: 3                                          # the version this copy is
 conventions-source: https://github.com/vdhanaraj/conventions.git   # canonical (recommended)
 ---
 ```
 
-`conventions-version` is compared as an integer; `conventions-source` tells `sync` where upstream
-lives. `bootstrap` recommends the canonical git repo, but it can be any git URL — your own fork, public
-or private (`gh`/git credentials handle auth) — or a local clone path for offline use. The standard repo
-is tagged `vN` to match the stamp.
+`conventions-version` is compared as an integer; `conventions-source` tells the skill where upstream
+lives. It recommends the canonical git repo, but it can be any git URL — your own fork, public or private
+(`gh`/git credentials handle auth) — or a local clone path for offline use. The standard repo is tagged
+`vN` to match the stamp.
+
+> **Layout:** in a consuming project, `.conventions/` is the managed zone — the vendored `CONVENTIONS.md`,
+> the `*.base.*` configs, and the gitignored `UPGRADE.md` marker. The project root holds the project's own
+> `ARCHITECTURE.md`. (This home repo keeps `CONVENTIONS.md` at root — here it *is* the soul.)
 
 ## Install
 

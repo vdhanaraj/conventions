@@ -1,7 +1,7 @@
 # Architecture
 
 The durable truth of **{{PROJECT}}**: what it is, and why it is shaped this way. House style (layout,
-ports, wiring, tooling) lives in [CONVENTIONS.md](CONVENTIONS.md); this file is what is specific and
+ports, wiring, tooling) lives in [CONVENTIONS.md](.conventions/CONVENTIONS.md); this file is what is specific and
 durable to *this* system. Transient plans/proposals live in `_local/` and are **not** the source of truth
 — this file is. Sections marked *(to design)* describe intent, not settled detail.
 
@@ -20,7 +20,7 @@ durable to *this* system. Transient plans/proposals live in `_local/` and are **
 
 ## System shape
 
-Per [CONVENTIONS.md](CONVENTIONS.md) (language-first roots):
+Per [CONVENTIONS.md](.conventions/CONVENTIONS.md) (language-first roots):
 
 - **`ts/app`** — <user-facing surface>
 - **`ts/api`** — <backend / domain logic>

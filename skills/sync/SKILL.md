@@ -1,68 +1,89 @@
 ---
 name: sync
-description: Reconcile an EXISTING repo against the house conventions standard and pull upstream upgrades. Compares the project's vendored artifacts (CONVENTIONS.md + .conventions/*.base.*) against the version-stamped canonical, surfaces diffs, and resolves them in either direction — never silently overwrites. Use to check/upgrade a project's conventions, after a "newer version available" notice, or when conventions drift. For a brand-new repo use bootstrap instead.
+description: Bring the current repo into line with the house conventions standard — the single entry point. Assesses where the repo stands (not adopted / in sync / behind / drifted / ahead), then proposes and, on your consent, performs the right action — onboard a new or existing repo, upgrade to a newer version, reconcile drift in either direction, or just report standing. Read-only by default; never writes without surfacing the change and getting a yes. Use when starting work in a repo, after a session-start upgrade notice, to adopt the standard, or to upgrade/reconcile. The session-start hook detects and leaves an `.conventions/UPGRADE.md` marker; this skill is what acts on it.
 ---
 
-# sync
+# conventions
 
-Keep an existing project's conventions current with the standard, in **either direction**,
-never silently. The canonical standard is bundled in this skill folder as `./CONVENTIONS.md`
-(a symlink to the repo-root source of truth), and the project's pin tells you where its own
-upstream lives.
+One skill: figure out where this repo stands relative to the house conventions standard, and
+(with your okay) bring it in line. **Read-only by default** — the assessment and report never
+write; every mutation is surfaced as a diff and gated on explicit consent. **No full-codebase
+scan** — assessment reads two docs and compares a version/hash; it does not crawl the repo.
 
-## Step 0 — version check (always first)
+The canonical standard is bundled in this plugin:
+- `${plugin}/CONVENTIONS.md` — the version-stamped source of truth (root of the plugin).
+- `${plugin}/templates/` — project stubs and vendored config defaults.
+- `${plugin}/CHANGELOG.md` — the per-version "why".
 
-1. Read the project's `CONVENTIONS.md` frontmatter: `conventions-version` (its version) and
-   `conventions-source` (its upstream).
-2. Resolve the canonical:
-   - Default/personal: the bundled `./CONVENTIONS.md` (the installed standard) — offline, fast.
-   - If `conventions-source` is a **remote** the user wants checked, `git fetch` it (or read the
-     file at the latest tag). **Be offline-tolerant:** on any network/access failure, note it and
-     fall back to the bundled copy. Never hard-fail.
-3. Compare the integer `conventions-version` of project vs. canonical:
-   - **Equal** → report `conventions in sync (vN)` and go to Step 2 (config drift can still exist).
-   - **Canonical newer** → an upgrade is available. Show the `CHANGELOG.md` entries between the
-     two versions, then continue.
-   - **Project newer** → the project may be ahead of the standard (see "Promote", below).
+In a **consuming project**, the vendored copy lives at **`.conventions/CONVENTIONS.md`** (the
+managed zone), not the project root. The project root holds the project's own soul (`ARCHITECTURE.md`).
 
-## Step 1 — reconcile CONVENTIONS.md
+## Step 1 — assess (always first, read-only, cheap)
 
-`diff` the project's `CONVENTIONS.md` body against the canonical (ignore the project's pin
-frontmatter — that's project-local).
+1. Read **`ARCHITECTURE.md`** (if present) → then **`.conventions/CONVENTIONS.md`** (if present).
+   Order matters: ARCHITECTURE's recorded divergences frame how the conventions are read, so a
+   deliberate divergence is never mistaken for drift.
+2. Classify the repo's **state** from the two docs + a version/hash compare against the bundled
+   canonical (offline-tolerant — if a remote `conventions-source` can't be reached, note it and use
+   the bundled copy):
+   - **Not adopted** — no `.conventions/CONVENTIONS.md`. Distinguish *greenfield* (empty/new) from
+     *brownfield* (existing repo with its own files).
+   - **In sync** — version matches and content hash matches.
+   - **Behind** — pinned `conventions-version` < canonical (upgrade available; an
+     `.conventions/UPGRADE.md` marker may already flag it).
+   - **Content-drifted** — same version, vendored content differs.
+   - **Ahead / locally improved** — version higher, or local edits worth promoting upstream.
 
-- **Identical body** → in sync. Bump the project's `conventions-version` pin if it lagged.
-- **They differ** → **surface the diff; never silently overwrite.** For each hunk, offer:
-  - **Pull canonical → project** — the project is stale; update its copy and bump the pin.
-  - **Promote project → canonical** — the project improved the standard; apply the change to the
-    canonical `CONVENTIONS.md`, bump its `conventions-version`, add a `CHANGELOG.md` entry, and open a
-    PR against the conventions repo (your fork, or upstream). The standard can learn from a project.
-  - **Note as a deliberate divergence** — record **what varies and why** in the project's
-    `ARCHITECTURE.md` (divergences live there, never in CONVENTIONS.md) and leave both copies as-is.
-    Rule by reason, not decree: a divergence is legitimate, but it carries its *why* in writing.
-- A difference already recorded as a divergence in `ARCHITECTURE.md` is **not drift** — don't
-  re-flag it.
+If invoked as **`--check`**, stop here: report the state and the standing, write nothing, propose
+nothing. (For CI / scripting / a pure read-only look.)
 
-## Step 2 — reconcile the vendored configs
+## Step 2 — propose (still read-only) — branch on state
 
-For each tracked base file the project has (`.conventions/biome.base.json`,
-`tsconfig.base.json`, `lefthook.base.yml`), diff against the canonical `templates/.conventions/`
-copy and resolve the same three ways (pull / promote / divergence). These are structured files —
-prefer an exact diff.
+- **Not adopted → onboard.** Scaffold what's missing (never clobber existing files):
+  - `.conventions/CONVENTIONS.md` — copy the bundled canonical **verbatim**; add the per-project pin
+    to its frontmatter (`conventions-version` as-is, plus `conventions-source`). For
+    `conventions-source`, **offer a choice, recommend the git repo**: (1) a git repo URL — canonical
+    `https://github.com/vdhanaraj/conventions.git` or your own fork, public/private (`gh`/git
+    credentials handle auth) *[recommended]*; (2) a local clone path for offline use.
+  - From `templates/`: `ARCHITECTURE.md`, `README.md`, the thin root configs (`biome.json`,
+    `tsconfig.json`, `lefthook.yml`) + the `.conventions/` base files (`biome.base.json`,
+    `tsconfig.base.json`, `lefthook.base.yml`, `tailwind.base.css` for a UI surface) + the
+    `.conventions/.gitignore` (ignores the transient `UPGRADE.md`). Skip configs the project won't
+    use (absence = non-applicability).
+  - **Agent instructions — reconcile, do not skip.** If `AGENTS.md` exists (brownfield), **merge in**
+    the house pointers + the upgrade directive, preserving the project's content; if absent, scaffold
+    it. Block to ensure is present:
+    > Follow `.conventions/CONVENTIONS.md` for house style, `ARCHITECTURE.md` for what/why. At session
+    > start, if `.conventions/UPGRADE.md` exists, read it and tell the user what changed and offer to
+    > run `conventions:sync`.
+  - `CLAUDE.md`: symlink to `AGENTS.md` if absent; if a real `CLAUDE.md` exists, surface it and
+    reconcile (don't blind-symlink, don't clobber).
+  - `_local/.gitignore` (`*` then `!.gitignore`); a root `.gitignore` if absent; `git init -b main`
+    if no `.git`. Do not commit.
+- **Behind → upgrade.** Show the `CHANGELOG` slice (entries newer than the pin — the "why"). Propose:
+  pull canonical → `.conventions/CONVENTIONS.md`, bump the pin, and **delete `.conventions/UPGRADE.md`**.
+  If the pinned version predates a **layout migration** (e.g. v2→v3 moved `CONVENTIONS.md` root →
+  `.conventions/`), say so and recommend re-onboarding for now (full in-place relocation is not yet
+  built).
+- **Content-drifted → reconcile.** Surface the diff; for each hunk offer: **pull** canonical→project /
+  **promote** project→canonical (apply to the standard, bump its `conventions-version`, add a CHANGELOG
+  entry, open a PR against the conventions repo — your fork or upstream) / **note a divergence**.
+- **Ahead → promote.** Same promote path.
+- **In sync → brief.** Report standing; nothing to do.
 
-- **Do not touch the project's root configs** (`biome.json`, `tsconfig.json`, `lefthook.yml`) —
-  those are project-owned overrides that `extends` the base.
-- **Additive upgrades are offered, not pushed:** if the canonical now ships a base file the
-  project doesn't have (e.g. a newly added one), *mention* it and let the user adopt it if
-  relevant — never push it onto a project that doesn't use that thing.
+## Step 3 — act (only on explicit consent)
 
-## Step 3 — report
-
-State the resulting version, what was pulled/promoted/noted, and anything skipped (e.g. an
-offline remote check that fell back to the bundled copy). Apply only what the user chose.
+Perform the chosen action. **Never silently overwrite** — always surface the diff first. Record any
+deliberate divergence — **what varies and why** — in `ARCHITECTURE.md`'s *Divergences from CONVENTIONS*
+section (never in CONVENTIONS.md); this includes overriding any vendored base. Rule by reason, not
+decree: a divergence is legitimate, but its *why* goes in writing. After a completed upgrade, remove
+`.conventions/UPGRADE.md`.
 
 ## Notes
 
-- **No silent drift** is the whole point: surface, let the human resolve, allow changes to flow
-  **both** directions.
-- Conventions are **independent** — a project may not exercise some of them; that's contextual
-  applicability, not a subset to track. Only deliberate *contradictions* are divergences.
+- The **session-start hook** does the cheap deterministic detection and maintains
+  `.conventions/UPGRADE.md`; this skill is the on-demand do-er the marker/`AGENTS.md` point at.
+- `CONVENTIONS.md` is carried **whole and verbatim** in `.conventions/` — a project never stores a
+  subset; applicability is contextual (decided by ARCHITECTURE/code), not a stored choice.
+- The vendored config bases under `.conventions/` are tracked by this skill; the thin root configs are
+  project-owned. `.conventions/UPGRADE.md` is gitignored and hook-managed.
