@@ -1,6 +1,5 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.1.2/schema.json",
-  "//": "House Biome base. SYNCED from the conventions standard by conventions:sync. Do not edit per-project here — put project overrides in the root biome.json, which extends this file.",
   "formatter": {
     "enabled": true,
     "indentStyle": "space",

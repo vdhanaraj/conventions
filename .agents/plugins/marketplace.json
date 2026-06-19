@@ -1,5 +1,4 @@
 {
-  "//": "Shared/team marketplace (convergent .agents convention). Host this repo internally and register this marketplace; people install the 'conventions' plugin from it.",
   "name": "conventions",
   "owner": { "name": "Vijay Dhanaraj", "email": "vijay.dhanaraj@gmail.com" },
   "plugins": [
