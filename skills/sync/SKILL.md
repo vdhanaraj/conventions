@@ -34,8 +34,8 @@ frontmatter — that's project-local).
 - **They differ** → **surface the diff; never silently overwrite.** For each hunk, offer:
   - **Pull canonical → project** — the project is stale; update its copy and bump the pin.
   - **Promote project → canonical** — the project improved the standard; apply the change to the
-    canonical `CONVENTIONS.md`, bump its `conventions-version`, add a `CHANGELOG.md` entry, and
-    (at work) open a PR against the conventions repo. The standard can learn from a project.
+    canonical `CONVENTIONS.md`, bump its `conventions-version`, add a `CHANGELOG.md` entry, and open a
+    PR against the conventions repo (your fork, or upstream). The standard can learn from a project.
   - **Note as a deliberate divergence** — record **what varies and why** in the project's
     `ARCHITECTURE.md` (divergences live there, never in CONVENTIONS.md) and leave both copies as-is.
     Rule by reason, not decree: a divergence is legitimate, but it carries its *why* in writing.

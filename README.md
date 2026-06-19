@@ -34,14 +34,15 @@ version compare (project's vendored `conventions-version` vs the installed stand
 
 ```yaml
 ---
-conventions-version: 1                                   # the version this copy is
-conventions-source: git@example.com:platform/conventions.git   # or a local path
+conventions-version: 2                                          # the version this copy is
+conventions-source: https://github.com/vdhanaraj/conventions.git   # canonical (recommended)
 ---
 ```
 
-`conventions-version` is compared as an integer; `conventions-source` tells `sync` where
-upstream lives (a local clone for personal use, an internal git remote at work). The standard
-repo is tagged `vN` to match the stamp.
+`conventions-version` is compared as an integer; `conventions-source` tells `sync` where upstream
+lives. `bootstrap` recommends the canonical git repo, but it can be any git URL — your own fork, public
+or private (`gh`/git credentials handle auth) — or a local clone path for offline use. The standard repo
+is tagged `vN` to match the stamp.
 
 ## Install
 

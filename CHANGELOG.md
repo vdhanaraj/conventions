@@ -4,6 +4,26 @@ Versions track the `conventions-version` stamp in `CONVENTIONS.md`. The repo is 
 to match. `conventions:sync` shows the entries between a project's pinned version and the
 current one when offering an upgrade.
 
+## v2
+
+Additive + fixes — no existing rule changes, so projects on v1 upgrade cleanly.
+
+- Adds **House stack** — the default library picks (the paved road for dependencies): pnpm + Vite, Zod,
+  the shadcn/React surface stack, **Hono** + **@modelcontextprotocol/sdk** + **jose** on the api,
+  **Drizzle** with a SQLite-(prototype) → Postgres-(durable) phase split, **GraphQL Yoga + Pothos**,
+  Vitest. Reach for these by default; a different choice is a recorded divergence.
+- **Supply chain** — adds the counterweight: **never hand-roll standard infrastructure** (web framework,
+  MCP, auth, crypto, parsers). The minimize-dependencies posture targets the incidental long tail, not
+  the load-bearing core; the single-binary preference is about dev tooling.
+- **Tooling** — JSON config carries no comments (no `"//"` keys).
+- **Visual** — the **system mono stack** is the default type (zero-dependency, offline); a branded face
+  (JetBrains/Geist Mono, OFL) is optional. §Licensing OFL clause is now conditional on bundling it.
+- **bootstrap** — `conventions-source` offers a choice recommending the canonical git repo (or your own
+  fork / a local clone), instead of defaulting to the install path.
+- **Fixes (day-one scaffold):** removed `"//"` comment keys that made `biome check` fail out of the box;
+  made `tsconfig.base` resolution-neutral and moved module resolution to the root config (`Bundler` +
+  `allowImportingTsExtensions` + `noEmit`), fixing the unstated companion every TS project had to add.
+
 ## v1 — initial
 
 - First canonical cut of the house conventions: language-first roots, the `core` contract,

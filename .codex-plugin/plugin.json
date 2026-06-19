@@ -1,6 +1,6 @@
 {
   "name": "conventions",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "House conventions standard plus skills to scaffold (bootstrap), reconcile/upgrade (sync), and orient projects against it, with a session-start drift check.",
   "author": { "name": "Vijay Dhanaraj", "email": "vijay.dhanaraj@gmail.com" },
   "homepage": "https://github.com/vdhanaraj/conventions",
