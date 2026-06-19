@@ -10,8 +10,9 @@ Code pickup.)
   Biome + Lefthook, fail-closed gates.
 - **Transient plans/proposals** live in `_local/` (gitignored) and are *not* the source of truth. If a
   plan and `ARCHITECTURE.md` disagree, `ARCHITECTURE.md` wins or gets corrected — never silently.
-- **Conventions upgrades:** at session start, if [.conventions/UPGRADE.md](.conventions/UPGRADE.md)
-  exists, read it and tell the user what changed and offer to run `conventions:apply`. Never apply an
+- **Conventions upgrades:** **once, at the start of the session**, if
+  [.conventions/UPGRADE.md](.conventions/UPGRADE.md) exists, read it and tell the user what changed and
+  offer to run `conventions:apply`. **Do not raise it again unless the user asks.** Never apply an
   upgrade without consent.
 
 Keep this file a thin pointer. Durable design belongs in `ARCHITECTURE.md`; house style in
