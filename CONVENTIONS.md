@@ -1,5 +1,5 @@
 ---
-conventions-version: 1
+conventions-version: 2
 ---
 
 # Conventions
@@ -106,7 +106,9 @@ user. Deviate only with reason, recorded as a divergence in `ARCHITECTURE.md`.
   shadcn; a bespoke component is a noted exception, not the default.
 - **The shell is fixed:** left sidebar navigation; the **user/account + settings menu sits bottom-left**;
   primary content fills the right.
-- **Type is mono-forward** — JetBrains Mono / Geist Mono (OFL), across UI and data alike.
+- **Type is mono-forward** — the default is the **system mono stack** (`ui-monospace`, Menlo, …):
+  zero-dependency and offline. A branded face (JetBrains Mono / Geist Mono, OFL) is an **optional**
+  vendored upgrade, not required.
 - **Developer- and agent-facing surfaces present operations identically.** When we expose a control plane
   (an API, an MCP/tool catalog — any operation surface devs or agents touch), each operation is surfaced
   the same way: grouped by class (read/write), one card per op showing its **name, a classification badge,
@@ -116,8 +118,8 @@ user. Deviate only with reason, recorded as a divergence in `ARCHITECTURE.md`.
   catalog is produced is architecture; this is only how it's surfaced.)*
 - **Reach for the house screen archetypes** rather than inventing: the data-table list, the detail editor,
   the settings/appearance page, and the control-plane catalog above.
-- **Licensing:** theme token *values* are free; vendored third-party UI keeps its MIT/ISC notice; bundled
-  fonts ship their OFL text.
+- **Licensing:** theme token *values* are free; vendored third-party UI keeps its MIT/ISC notice; **if**
+  you bundle the optional branded font, ship its OFL text.
 
 ## Settings & secrets
 
@@ -158,6 +160,9 @@ runner:
   scale), kept current with the standard; each root config **`extends`**/imports its local base by relative
   path and carries only this project's overrides. Copied in like everything else — a project can override,
   and records why in `ARCHITECTURE.md`. No config dependency, no network.
+- **JSON config carries no comments.** Never add `"//"` keys — strict parsers and tools like Biome reject
+  unknown keys (and it fails the scaffold's own gate). Rationale lives in prose, or a real comment only
+  where the format is JSONC and the parser allows it.
 
 ## Supply chain
 
@@ -167,6 +172,34 @@ binaries** (Biome, Lefthook) over tooling that drags in a large transitive tree.
 and are the source of truth for what actually runs. A new runtime dependency must earn its place — a little
 first-party code, or vendoring a small audited snippet, beats taking on an unvetted graph. When in doubt,
 the answer is **no** until the need is real.
+
+**Never hand-roll standard infrastructure** when a vetted library exists for it — web frameworks / HTTP
+servers, protocol implementations (MCP), auth, crypto, parsers, serialization. Reinventing these is the
+*opposite* of supply-chain safety: unvetted, subtle, first-party code replacing a widely-audited
+dependency. The minimize-dependencies posture above is about the **incidental long tail** and deep
+transitive trees — and the single-binary preference is about *dev tooling* — never the load-bearing
+runtime core. **Do** use the official SDK/framework; **decline** the incidental utility you could write in
+ten lines. The concrete defaults are the §House stack.
+
+## House stack
+
+The paved road for dependencies — the libraries to reach for by default, so an agent isn't choosing or
+hand-rolling from scratch each time. A different choice is fine: record what varies and why in
+`ARCHITECTURE.md`. TS roots today; Python equivalents land with the hybrid work.
+
+- **Runtime & workspace** — pnpm (workspaces), Node LTS, Vite (app build + dev server).
+- **Contract & validation** — Zod: the `core` contract, and the operation registry the control-plane
+  catalog is generated from.
+- **Surface (`app`)** — React, react-router, @tanstack/react-query (server state); shadcn/ui + Radix +
+  Tailwind v4 + tweakcn (themes) + lucide-react (icons); native `fetch`.
+- **Backend (`api`)** — Hono (web framework), @modelcontextprotocol/sdk (MCP — never hand-roll the
+  protocol), jose (JWT/JWKS verification).
+- **Data — by phase** (mirrors §Deployment): prototype → SQLite via better-sqlite3 (zero-infra;
+  `node:sqlite` only for throwaway work — it is experimental); durable → Postgres via `pg`. Both through
+  Drizzle (typed schema → migrations, per §Migrations).
+- **Control plane (GraphQL)** — GraphQL Yoga (server), Pothos (code-first schema, generated from the Zod
+  registry), graphql-request + react-query + gql.tada (client).
+- **Testing & tooling** — Vitest; Biome and Lefthook (per §Tooling).
 
 ## Migrations
 

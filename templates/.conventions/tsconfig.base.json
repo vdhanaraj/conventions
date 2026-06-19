@@ -1,9 +1,6 @@
 {
-  "//": "House TypeScript base. SYNCED from the conventions standard by conventions:sync. Put project overrides in the root tsconfig.json, which extends this file.",
   "compilerOptions": {
     "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
     "lib": ["ES2022"],
     "strict": true,
     "noUncheckedIndexedAccess": true,

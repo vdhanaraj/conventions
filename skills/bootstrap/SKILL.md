@@ -32,15 +32,20 @@ Write a file only if it does not already exist — **never clobber** the user's 
    conventions-source: <where upstream lives>
    ---
    ```
-   - `conventions-source` is a **local path** to this conventions repo for personal use, or an
-     **internal git remote** at work. Ask the user if it isn't obvious; default to the path this
-     skill was installed from.
+   - For `conventions-source`, **offer a choice and recommend the git repo** (recommend, don't decree):
+     1. a **git repo URL** — the canonical `https://github.com/vdhanaraj/conventions.git`, or your own
+        fork of it, public or private (`gh`/git credentials handle auth). *Recommended; sync fetches
+        upstream over git.*
+     2. a **local clone path** — for offline use (sync resolves against it, no network)
+
+     Write the chosen value into the pin; default the selection to the canonical git repo.
 2. From `./templates/`, drop in the project stubs and configs. Replace `{{PROJECT}}` with the
    repo directory name; leave `{{PORT_BLOCK}}` and the `<!-- … -->` / `(to design)` placeholders.
    - Docs: `ARCHITECTURE.md`, `README.md`, `AGENTS.md`.
    - Configs: `biome.json`, `tsconfig.json`, `lefthook.yml` (thin, project-owned) and the
-     `.conventions/` base files (`biome.base.json`, `tsconfig.base.json`, `lefthook.base.yml`).
-     The root configs `extends` the local base via a relative path — no packages, no network.
+     `.conventions/` base files (`biome.base.json`, `tsconfig.base.json`, `lefthook.base.yml`,
+     `tailwind.base.css` for a UI surface). The root configs `extends`/import the local base via a
+     relative path — no packages, no network.
    - Skip any config the project won't use (e.g. no TypeScript → omit the tsconfig pair). Absence
      is how non-applicability is expressed; do not scaffold what the project doesn't need.
 3. Create the symlink: `ln -s AGENTS.md CLAUDE.md`.
